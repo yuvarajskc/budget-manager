@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Track income, investments, and expenses in a clear, private budget overview."
+    />
+    <title>Budget Overview</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+      integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <p class="generated-date">
+          Generated
+          <time id="generation-date" aria-label="Date of generation"></time>
+        </p>
+        <div class="page-header__layout">
+          <div class="page-header__copy">
+            <p class="eyebrow">Personal finances</p>
+            <h1>Budget overview</h1>
+            <p class="page-intro">
+              Keep a clear view of the money coming in, growing, and going out.
+            </p>
+          </div>
+          <div class="page-header__aside">
+            <section
+              id="net-balance-card"
+              class="balance-card balance-card--positive"
+              aria-labelledby="net-balance-heading"
+              aria-live="polite"
+            >
+              <h2 id="net-balance-heading">Net Balance</h2>
+              <strong id="net-balance-amount">0</strong>
+              <span id="net-balance-status" class="balance-status">
+                Balanced
+              </span>
+            </section>
+            <span class="privacy-note">Private to this page session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="dashboard-grid">
+        <section class="panel transaction-panel" aria-labelledby="entry-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Your activity</p>
+              <h2 id="entry-heading">Transactions</h2>
+            </div>
+          </div>
+
+          <form id="transaction-form" class="transaction-form" novalidate>
+            <div class="form-field">
+              <label for="transaction-name">Transaction name</label>
+              <input
+                id="transaction-name"
+                name="name"
+                type="text"
+                autocomplete="off"
+                placeholder="e.g. Monthly salary"
+                required
+                aria-describedby="form-error"
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="transaction-category">Category</label>
+                <select
+                  id="transaction-category"
+                  name="category"
+                  required
+                  aria-describedby="form-error"
+                >
+                  <option value="Income">Income</option>
+                  <option value="Investment">Investment</option>
+                  <option value="Expense">Expense</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="transaction-amount">Amount</label>
+                <input
+                  id="transaction-amount"
+                  name="amount"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder="0.00"
+                  required
+                  aria-describedby="form-error"
+                />
+              </div>
+            </div>
+
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+
+            <button class="button button--primary" type="submit">
+              Add Transaction
+            </button>
+          </form>
+
+          <div class="list-heading">
+            <h3>All transactions</h3>
+            <span class="list-order-note">Grouped by category</span>
+          </div>
+          <p id="list-empty" class="empty-state">
+            No transactions yet. Add one above to get started.
+          </p>
+          <ul
+            id="transaction-list"
+            class="transaction-list"
+            aria-label="Transactions grouped by category"
+            hidden
+          ></ul>
+        </section>
+
+        <section class="panel overview-panel" aria-labelledby="overview-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">At a glance</p>
+              <h2 id="overview-heading">Category overview</h2>
+            </div>
+            <span class="chart-caption">Current session</span>
+          </div>
+
+          <figure class="chart-figure">
+            <div class="chart-frame">
+              <canvas
+                id="category-chart"
+                role="img"
+                aria-label="Pie chart of income, investment, and expense totals. See the category totals below for exact values."
+                aria-describedby="category-totals"
+              ></canvas>
+              <p id="chart-empty" class="chart-empty">
+                Add a transaction to see your category breakdown.
+              </p>
+            </div>
+          </figure>
+          <p id="chart-status" class="chart-status" role="status" hidden></p>
+
+          <div class="totals-section">
+            <h3>Category totals</h3>
+            <ul id="category-totals" class="totals-list" aria-live="polite">
+              <li class="total-row">
+                <span class="category-label category-label--income">
+                  <span class="category-dot" aria-hidden="true"></span>
+                  Income
+                </span>
+                <strong id="total-income">0</strong>
+              </li>
+              <li class="total-row">
+                <span class="category-label category-label--investment">
+                  <span class="category-dot" aria-hidden="true"></span>
+                  Investment
+                </span>
+                <strong id="total-investment">0</strong>
+              </li>
+              <li class="total-row">
+                <span class="category-label category-label--expense">
+                  <span class="category-dot" aria-hidden="true"></span>
+                  Expense
+                </span>
+                <strong id="total-expense">0</strong>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <p>Your transactions are cleared when you refresh or close this page.</p>
+      </footer>
+    </main>
+  </body>
+</html>
