@@ -343,6 +343,49 @@ h3 {
   font-size: 0.88rem;
 }
 
+.transaction-edit-dialog {
+  width: min(calc(100% - 2rem), 34rem);
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+
+.transaction-edit-dialog::backdrop {
+  background: rgb(23 33 47 / 52%);
+}
+
+.transaction-edit-form {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.transaction-edit-form h2 {
+  margin-bottom: 0;
+}
+
+.transaction-edit-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.button--secondary {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button--secondary:hover {
+  background: var(--color-page);
+}
+
 .list-heading {
   display: flex;
   align-items: baseline;
@@ -384,8 +427,47 @@ h3 {
   border-radius: var(--radius-small);
 }
 
+.transaction-card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.transaction-card__action {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.transaction-card__action:hover {
+  border-color: var(--color-focus);
+  color: var(--color-text);
+}
+
+.transaction-card__action--remove {
+  color: var(--color-error);
+}
+
+.transaction-card__action--remove:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.transaction-card__action svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
 .transaction-card__details {
   display: grid;
+  flex: 1 1 8rem;
   min-width: 0;
   gap: 0.22rem;
 }
@@ -582,8 +664,20 @@ h3 {
     gap: 1rem;
   }
 
+  .transaction-card {
+    flex-wrap: wrap;
+  }
+
   .section-heading {
     align-items: flex-start;
+  }
+
+  .transaction-edit-form__actions {
+    flex-direction: column-reverse;
+  }
+
+  .transaction-edit-form__actions .button {
+    width: 100%;
   }
 
   .privacy-note {

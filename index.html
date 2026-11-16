@@ -8,7 +8,7 @@
       name="description"
       content="Track income, investments, and expenses in a clear, private budget overview."
     />
-    <title>Budget Overview</title>
+    <title>Money Manager</title>
     <link rel="stylesheet" href="./styles.css" />
     <script
       defer
@@ -29,7 +29,7 @@
         <div class="page-header__layout">
           <div class="page-header__copy">
             <p class="eyebrow">Personal finances</p>
-            <h1>Budget overview</h1>
+            <h1>Money Manager</h1>
             <p class="page-intro">
               Keep a clear view of the money coming in, growing, and going out.
             </p>
@@ -185,5 +185,77 @@
         <p>Your transactions are cleared when you refresh or close this page.</p>
       </footer>
     </main>
+
+    <dialog
+      id="transaction-edit-dialog"
+      class="transaction-edit-dialog"
+      aria-labelledby="edit-transaction-heading"
+    >
+      <form id="edit-transaction-form" class="transaction-edit-form" novalidate>
+        <h2 id="edit-transaction-heading">Edit transaction</h2>
+
+        <div class="form-field">
+          <label for="edit-transaction-name">Transaction name</label>
+          <input
+            id="edit-transaction-name"
+            name="name"
+            type="text"
+            autocomplete="off"
+            required
+            aria-describedby="edit-transaction-error"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="edit-transaction-category">Category</label>
+            <select
+              id="edit-transaction-category"
+              name="category"
+              required
+              aria-describedby="edit-transaction-error"
+            >
+              <option value="Income">Income</option>
+              <option value="Investment">Investment</option>
+              <option value="Expense">Expense</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="edit-transaction-amount">Amount</label>
+            <input
+              id="edit-transaction-amount"
+              name="amount"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              required
+              aria-describedby="edit-transaction-error"
+            />
+          </div>
+        </div>
+
+        <p
+          id="edit-transaction-error"
+          class="form-error"
+          role="alert"
+          hidden
+        ></p>
+
+        <div class="transaction-edit-form__actions">
+          <button
+            id="cancel-transaction-edit"
+            class="button button--secondary"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button class="button button--primary" type="submit">
+            Save changes
+          </button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>
