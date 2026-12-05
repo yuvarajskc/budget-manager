@@ -34,5 +34,5 @@
 - Edit, removal, and product-title flows each have prioritized user scenarios,
   acceptance criteria, functional requirements, and measurable outcomes.
 - Existing transaction validation, category order, summaries, accessibility,
-  and in-memory-only behavior are identified as retained assumptions.
+  and browser-local storage behavior are identified as retained assumptions.
 - No outstanding quality issues found.

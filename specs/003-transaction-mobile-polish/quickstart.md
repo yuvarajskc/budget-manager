@@ -53,8 +53,9 @@ build process is required.
 10. **Accessibility**: Check that the activity button's accessible name,
     `aria-expanded`, and controlled-region association reflect its state; its
     keyboard focus is visible. Verify category percentages are readable text.
-11. **Session-only behavior**: Reload after adding transactions and verify
-    that existing transactions and derived values clear as before.
+11. **Browser storage**: Reload after adding transactions and verify they and
+    their derived values are restored. Confirm the page communicates that
+    transactions are stored only in this browser and are not synced.
 
 ## Browser coverage
 

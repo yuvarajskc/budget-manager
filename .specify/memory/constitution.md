@@ -1,12 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: uninitialized scaffold -> 1.0.0 (initial project constitution)
-- Modified principles: scaffold placeholders -> I. Vanilla-First Client Architecture;
-  II. In-Memory-Only State; III. Evergreen Browser Compatibility;
-  IV. Accessible, Responsive Interfaces; V. Minimalist Visual Clarity
-- Added sections: Technology and Runtime Constraints; Development and Compliance
+- Version change: 1.0.0 -> 2.0.0
+- Modified principles: II. In-Memory-Only State -> II. Browser-Local Transaction Storage
+- Added sections: none
 - Removed sections: none
-- Follow-up TODOs: confirm the original ratification date
+- Rationale: Explicit maintainer request to retain transaction data across
+  page reloads using browser local storage, without adding server sync.
+- Follow-up TODOs: none
 -->
 # Budget and Expense Viewer Constitution
 
@@ -18,11 +18,14 @@ It MUST NOT use application frameworks, external build tools, bundlers, or
 transpilers. Chart.js, loaded from a single CDN, is the only permitted external
 runtime library and MUST be used for the pie chart.
 
-### II. In-Memory-Only State
-All application data and state MUST remain in browser memory for the lifetime of
-the page. The application MUST NOT persist state to local storage, session
-storage, cookies, IndexedDB, a server, or another durable store. Clearing data
-after a page refresh is expected behavior.
+### II. Browser-Local Transaction Storage
+Transaction records MUST persist in browser local storage across page refreshes
+and browser restarts. Stored records MUST remain local to the current browser
+and device; the application MUST NOT send them to a server or synchronize them
+across devices. Transient interface state MUST remain in memory. The interface
+MUST clearly communicate that locally stored transactions are not backed up or
+synced, and MUST report storage load or save failures instead of silently
+discarding or overwriting saved data.
 
 ### III. Evergreen Browser Compatibility
 The application MUST run natively in modern evergreen versions of Chrome,
@@ -51,8 +54,8 @@ textual equivalent so that its information is not available only visually.
 
 ## Development and Compliance
 
-Changes MUST preserve the in-memory-only behavior and the permitted technology
-stack. Before release, the application MUST be checked in Chrome, Safari,
+Changes MUST preserve browser-local transaction storage and the permitted
+technology stack. Before release, the application MUST be checked in Chrome, Safari,
 Firefox, and Edge, at both mobile and desktop viewport sizes. Reviews MUST
 verify semantic and keyboard accessibility, visible focus, responsive layout,
 and that chart information has a textual equivalent. Any proposed exception
@@ -66,9 +69,11 @@ and a concise rationale for the change. Each implementation change MUST be
 reviewed for compliance with the principles and constraints above; exceptions
 must follow the documented approval process.
 
-Versioning follows semantic versioning: MAJOR for incompatible changes to
-governance, MINOR for added principles or materially expanded requirements,
-and PATCH for clarifications or non-semantic refinements. The constitution
-version and last-amended date MUST be updated with every amendment.
+The browser-local storage principle supersedes the former in-memory-only
+behavior by explicit maintainer approval. Versioning follows semantic
+versioning: MAJOR for incompatible changes to governance, MINOR for added
+principles or materially expanded requirements, and PATCH for clarifications
+or non-semantic refinements. The constitution version and last-amended date
+MUST be updated with every amendment.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date unknown | **Last Amended**: 2026-10-11
+**Version**: 2.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date unknown | **Last Amended**: 2026-12-05

@@ -2,7 +2,7 @@
 
 ## Transaction
 
-Existing current-session transaction; no persisted data model changes.
+Existing transaction persisted in browser local storage on this device.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -37,6 +37,13 @@ stored in browser storage.
 | Expanded | Activity form and transaction list are visible. This is the initial state. |
 | Collapsed | On mobile portrait only, the form and list are hidden while the section heading and expand control remain available. |
 | Viewport leaves mobile portrait | Activity content becomes visible and the control state returns to expanded. |
+
+## Persisted Transaction State
+
+The versioned browser-local record stores the transaction collection and the
+next entry-order value. It is not sent to a server or synchronized across
+devices. If saved data is malformed or unavailable, the app reports the
+problem and avoids overwriting the existing saved value.
 
 ## Transaction Card Presentation
 

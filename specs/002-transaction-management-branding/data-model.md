@@ -2,7 +2,7 @@
 
 ## Transaction
 
-Represents one record in the current page session.
+Represents one record stored in the browser's local storage for this device.
 
 | Field | Type | Rules |
 |---|---|---|
@@ -24,9 +24,9 @@ Represents one record in the current page session.
   removal leaves it unchanged.
 - A category change changes the transaction's group but not its original
   `entryOrder`.
-- Transaction state remains in browser memory and is cleared on page refresh
-  or reopen. No transaction value is written to browser storage or sent to a
-  server.
+- Transaction state is loaded from and saved to browser local storage after
+  each successful add, edit, or removal. It remains local to this browser and
+  device; it is not sent to a server or synced across devices.
 
 ## Category
 

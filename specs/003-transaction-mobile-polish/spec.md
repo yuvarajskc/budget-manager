@@ -164,12 +164,13 @@ and expand control remain available. Expand it and confirm the content returns.
 - **FR-013**: If the viewport changes from mobile portrait to a wider or
   landscape view, the activity section content MUST be visible.
 - **FR-014**: All existing transaction entry, edit, remove, category total,
-  chart, net balance, accessibility, responsive, and in-memory-only behavior
-  MUST remain intact.
+  chart, net balance, accessibility, responsive, and browser-local storage
+  behavior MUST remain intact. Transactions MUST persist in this browser
+  across page refreshes and browser restarts, without server sync.
 
 ### Key Entities *(include if data involved)*
 
-- **Transaction**: A current-session record with a name, category, amount,
+- **Transaction**: A browser-local record with a name, category, amount,
   decimal precision, and entry order. The selected category on creation
   defaults to Expense; editing continues to reflect the record's actual
   category.
@@ -219,5 +220,6 @@ and expand control remain available. Expand it and confirm the content returns.
   resets to expanded when the viewport leaves mobile portrait view.
 - The Expense default applies only to the new-transaction form; editing a
   transaction continues to show its actual category.
-- Existing application support, data lifetime, category definitions, and
-  validation rules remain unchanged.
+- Existing application support, category definitions, and validation rules
+  remain unchanged. Transactions persist locally in the browser across
+  refreshes and restarts but are not backed up or synced to other devices.

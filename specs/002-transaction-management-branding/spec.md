@@ -136,18 +136,17 @@ browser/page title both identify it as "Money Manager."
   state and zero category totals and net balance.
 - **FR-013**: The visible main heading and browser/page title MUST use
   "Money Manager" instead of the existing generic budget-related titles.
-- **FR-014**: Transactions and edits MUST continue to exist only for the
-  current page session and MUST be cleared when the page is refreshed or
-  reopened.
+- **FR-014**: Transactions MUST persist in browser local storage across page
+  refreshes and browser restarts. Data MUST remain local to the current
+  browser and device and MUST NOT be sent to a server or synced elsewhere.
 - **FR-015**: The edit and removal flows MUST remain usable with assistive
   technology and on mobile and desktop screen sizes.
 
 ### Key Entities *(include if data involved)*
 
-- **Transaction**: An existing record with a name, supported category,
+- **Transaction**: A browser-local record with a name, supported category,
   positive amount, and entry order. Editing changes its details without
-  creating a second record; removal deletes the selected record from the
-  current page session.
+  creating a second record; removal deletes the selected record.
 - **Category total**: The sum of amounts for transactions in one supported
   category, recalculated after a saved edit or confirmed removal.
 - **Net balance**: The derived amount equal to Income total minus Investment
@@ -187,8 +186,6 @@ browser/page title both identify it as "Money Manager."
 - The product name will be "Money Manager" in both the visible main heading
   and browser/page title, replacing their current budget-related wording.
 - Existing category ordering, category colors, validation rules, derived
-  summaries, accessibility expectations, and in-memory-only behavior remain
-  in effect.
-- Transaction-management changes apply to all transactions displayed during
-  the current page session; durable storage and cross-session history are
-  outside this feature.
+  summaries, and accessibility expectations remain in effect. Transactions
+  are stored only in this browser and device; server sync and cross-device
+  history are outside this feature.
