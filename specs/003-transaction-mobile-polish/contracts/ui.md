@@ -33,10 +33,11 @@
 ## Activity section
 
 - A collapse/expand button is available only on mobile portrait viewports.
-- The activity section starts expanded; collapsing hides its form and
-  transaction list but keeps its heading and control visible.
+- The new-transaction form starts expanded; collapsing hides only its fields
+  and submit button. The transaction list remains visible and usable, and the
+  activity heading and control remain visible.
 - The button has a programmatic name, `aria-expanded` state, `aria-controls`
-  association, keyboard operation, and visible focus.
-- Expanding restores the activity content without changing transaction data.
-- Leaving mobile portrait makes the activity content visible and hides the
-  button; it is expanded if the viewport returns to mobile portrait.
+  association with the entry form, keyboard operation, and visible focus.
+- Expanding restores the entry form without changing transaction data.
+- Leaving mobile portrait makes the entry form visible and hides the button;
+  the form is expanded if the viewport returns to mobile portrait.

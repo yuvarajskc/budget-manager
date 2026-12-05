@@ -38,7 +38,6 @@ const chartCanvas = document.getElementById("category-chart");
 const chartEmpty = document.getElementById("chart-empty");
 const chartStatus = document.getElementById("chart-status");
 const activityToggle = document.getElementById("activity-toggle");
-const activityContent = document.getElementById("activity-content");
 const mobilePortraitQuery = window.matchMedia(
   "(max-width: 30rem) and (orientation: portrait)",
 );
@@ -522,11 +521,11 @@ function updateTotalsAndChart() {
 }
 
 function setActivityExpanded(isExpanded) {
-  activityContent.hidden = !isExpanded;
+  transactionForm.hidden = !isExpanded;
   activityToggle.setAttribute("aria-expanded", String(isExpanded));
   activityToggle.setAttribute(
     "aria-label",
-    `${isExpanded ? "Collapse" : "Expand"} activity`,
+    `${isExpanded ? "Collapse" : "Expand"} transaction entry form`,
   );
 }
 

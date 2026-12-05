@@ -84,29 +84,32 @@ loads the category of the transaction being edited.
 
 ### User Story 4 - Collapse activity on portrait phones (Priority: P2)
 
-A user taking or viewing a mobile portrait screenshot can collapse the
-activity area to make more room for the category overview, then expand the
-activity area when they want to add or review transactions.
+A user viewing a mobile portrait screen can collapse the transaction-entry
+form to make more room, while keeping the transaction list visible for review.
+They can expand the form when they want to add a transaction.
 
-**Why this priority**: The activity area can occupy much of a phone screen and
-make the rest of the dashboard difficult to capture or view.
+**Why this priority**: The entry form can occupy much of a phone screen, while
+keeping the transaction list visible lets users continue reviewing activity.
 
-**Independent Test**: On a mobile portrait screen, collapse the activity area
-and confirm its form and transaction list are hidden while the section heading
-and expand control remain available. Expand it and confirm the content returns.
+**Independent Test**: On a mobile portrait screen, collapse the entry form
+and confirm its fields and submit button are hidden while the transaction list,
+section heading, and expand control remain visible. Expand the form and confirm
+its controls return.
 
 **Acceptance Scenarios**:
 
 1. **Given** the page is open on a mobile portrait screen, **When** the user
-   activates the collapse control, **Then** the activity form and transaction
-   list are hidden and an accessible expand control remains visible.
-2. **Given** the activity area is collapsed, **When** the user activates the
-   expand control, **Then** the activity form and transaction list are shown.
+   activates the collapse control, **Then** the transaction-entry form is
+   hidden, the transaction list remains visible, and an accessible expand
+   control remains available.
+2. **Given** the entry form is collapsed, **When** the user activates the
+   expand control, **Then** the entry form is shown and the transaction list
+   remains visible.
 3. **Given** the page is viewed outside mobile portrait orientation, **When**
-   the dashboard is displayed, **Then** activity content is visible and the
+   the dashboard is displayed, **Then** the entry form is visible and the
    collapse control is not shown.
 4. **Given** the page has just loaded on a mobile portrait screen, **When**
-   the user has not collapsed the activity area, **Then** it is expanded.
+   the user has not collapsed the entry form, **Then** the form is expanded.
 
 ### Edge Cases
 
@@ -118,9 +121,10 @@ and expand control remain available. Expand it and confirm the content returns.
   unavailable and must be represented consistently as unavailable.
 - A nonzero Income total must remain 100%, including when other categories
   have zero totals or exceed Income.
-- Collapsing the activity area must not clear, alter, or reorder transactions.
+- Collapsing the entry form must not clear, alter, hide, or reorder
+  transactions.
 - Changing orientation or moving to a wider viewport must not leave the
-  activity form or transaction list hidden.
+  transaction-entry form hidden.
 - The default Expense selection applies to adding a new transaction, not to
   the category of an existing transaction in its editor.
 
@@ -154,15 +158,16 @@ and expand control remain available. Expand it and confirm the content returns.
 - **FR-009**: Editing an existing transaction MUST continue to select that
   transaction's current category when its editor opens.
 - **FR-010**: On mobile portrait viewports, the activity section MUST provide
-  an accessible control that collapses and expands its form and transaction
-  list without changing transaction data.
-- **FR-011**: The activity section MUST start expanded. Its collapse control
-  MUST communicate its expanded state and the content it controls to
-  assistive technology.
+  an accessible control that collapses and expands only the new-transaction
+  entry form, including its fields and submit button. The transaction list
+  MUST remain visible and usable when the form is collapsed.
+- **FR-011**: The entry form MUST start expanded. Its collapse control MUST
+  communicate its expanded state and the form it controls to assistive
+  technology.
 - **FR-012**: Outside mobile portrait viewports, the activity section MUST
   remain visible and its collapse control MUST NOT be shown.
 - **FR-013**: If the viewport changes from mobile portrait to a wider or
-  landscape view, the activity section content MUST be visible.
+  landscape view, the entry form MUST be visible.
 - **FR-014**: All existing transaction entry, edit, remove, category total,
   chart, net balance, accessibility, responsive, and browser-local storage
   behavior MUST remain intact. Transactions MUST persist in this browser
@@ -177,9 +182,9 @@ and expand control remain available. Expand it and confirm the content returns.
 - **Category total and percentage**: The sum of amounts in a category and,
   when total Income is positive, that sum expressed as a percentage of total
   Income.
-- **Activity section state**: The visibility state of the activity form and
-  transaction list while the page is in mobile portrait view. It does not
-  change or persist transaction data.
+- **Entry form state**: The visibility state of the new-transaction form
+  while the page is in mobile portrait view. It does not affect the visibility
+  of the transaction list or change or persist transaction data.
 
 ## Success Criteria *(mandatory)*
 
