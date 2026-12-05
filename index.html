@@ -54,78 +54,102 @@
 
       <div class="dashboard-grid">
         <section class="panel transaction-panel" aria-labelledby="entry-heading">
-          <div class="section-heading">
+          <div class="section-heading section-heading--activity">
             <div>
               <p class="eyebrow">Your activity</p>
               <h2 id="entry-heading">Transactions</h2>
             </div>
+            <button
+              id="activity-toggle"
+              class="activity-toggle"
+              type="button"
+              aria-label="Collapse activity"
+              aria-expanded="true"
+              aria-controls="activity-content"
+              hidden
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
           </div>
 
-          <form id="transaction-form" class="transaction-form" novalidate>
-            <div class="form-field">
-              <label for="transaction-name">Transaction name</label>
-              <input
-                id="transaction-name"
-                name="name"
-                type="text"
-                autocomplete="off"
-                placeholder="e.g. Monthly salary"
-                required
-                aria-describedby="form-error"
-              />
-            </div>
-
-            <div class="form-row">
+          <div id="activity-content" class="transaction-panel__content">
+            <form id="transaction-form" class="transaction-form" novalidate>
               <div class="form-field">
-                <label for="transaction-category">Category</label>
-                <select
-                  id="transaction-category"
-                  name="category"
-                  required
-                  aria-describedby="form-error"
-                >
-                  <option value="Income">Income</option>
-                  <option value="Investment">Investment</option>
-                  <option value="Expense">Expense</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="transaction-amount">Amount</label>
+                <label for="transaction-name">Transaction name</label>
                 <input
-                  id="transaction-amount"
-                  name="amount"
-                  type="number"
-                  inputmode="decimal"
-                  min="0"
-                  step="any"
-                  placeholder="0.00"
+                  id="transaction-name"
+                  name="name"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="e.g. Monthly salary"
                   required
                   aria-describedby="form-error"
                 />
               </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="transaction-category">Category</label>
+                  <select
+                    id="transaction-category"
+                    name="category"
+                    required
+                    aria-describedby="form-error"
+                  >
+                    <option value="Income">Income</option>
+                    <option value="Investment">Investment</option>
+                    <option value="Expense" selected>Expense</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="transaction-amount">Amount</label>
+                  <input
+                    id="transaction-amount"
+                    name="amount"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0.00"
+                    required
+                    aria-describedby="form-error"
+                  />
+                </div>
+              </div>
+
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+
+              <button class="button button--primary" type="submit">
+                Add Transaction
+              </button>
+            </form>
+
+            <div class="list-heading">
+              <h3>All transactions</h3>
+              <span class="list-order-note">Grouped by category</span>
             </div>
-
-            <p id="form-error" class="form-error" role="alert" hidden></p>
-
-            <button class="button button--primary" type="submit">
-              Add Transaction
-            </button>
-          </form>
-
-          <div class="list-heading">
-            <h3>All transactions</h3>
-            <span class="list-order-note">Grouped by category</span>
+            <p id="list-empty" class="empty-state">
+              No transactions yet. Add one above to get started.
+            </p>
+            <ul
+              id="transaction-list"
+              class="transaction-list"
+              aria-label="Transactions grouped by category"
+              hidden
+            ></ul>
           </div>
-          <p id="list-empty" class="empty-state">
-            No transactions yet. Add one above to get started.
-          </p>
-          <ul
-            id="transaction-list"
-            class="transaction-list"
-            aria-label="Transactions grouped by category"
-            hidden
-          ></ul>
         </section>
 
         <section class="panel overview-panel" aria-labelledby="overview-heading">
@@ -160,21 +184,30 @@
                   <span class="category-dot" aria-hidden="true"></span>
                   Income
                 </span>
-                <strong id="total-income">0</strong>
+                <strong id="total-income">
+                  <span class="total-row__amount">0</span>
+                  <span class="total-row__percentage">(—)</span>
+                </strong>
               </li>
               <li class="total-row">
                 <span class="category-label category-label--investment">
                   <span class="category-dot" aria-hidden="true"></span>
                   Investment
                 </span>
-                <strong id="total-investment">0</strong>
+                <strong id="total-investment">
+                  <span class="total-row__amount">0</span>
+                  <span class="total-row__percentage">(—)</span>
+                </strong>
               </li>
               <li class="total-row">
                 <span class="category-label category-label--expense">
                   <span class="category-dot" aria-hidden="true"></span>
                   Expense
                 </span>
-                <strong id="total-expense">0</strong>
+                <strong id="total-expense">
+                  <span class="total-row__amount">0</span>
+                  <span class="total-row__percentage">(—)</span>
+                </strong>
               </li>
             </ul>
           </div>

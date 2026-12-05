@@ -237,6 +237,35 @@ h1 {
   margin-bottom: var(--space-1);
 }
 
+.activity-toggle {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.activity-toggle:hover {
+  border-color: var(--color-focus);
+  color: var(--color-text);
+}
+
+.activity-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: transform 140ms ease;
+}
+
+.activity-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 h2 {
   margin-bottom: 0;
   font-size: clamp(1.3rem, 1.1rem + 0.65vw, 1.65rem);
@@ -592,7 +621,23 @@ h3 {
 }
 
 .total-row strong {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
   font-variant-numeric: tabular-nums;
+}
+
+.total-row__percentage {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f0f3f7;
+  color: var(--color-text-muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .page-footer {
@@ -682,6 +727,44 @@ h3 {
 
   .privacy-note {
     font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 30rem) and (orientation: portrait) {
+  .section-heading--activity {
+    align-items: center;
+  }
+
+  .activity-toggle {
+    display: inline-grid;
+  }
+
+  .transaction-card {
+    display: grid;
+    grid-template-areas:
+      "details amount"
+      "actions actions";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+  }
+
+  .transaction-card__details {
+    grid-area: details;
+  }
+
+  .transaction-card__amount {
+    grid-area: amount;
+    min-width: 0;
+    max-width: 100%;
+    justify-self: end;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .transaction-card__actions {
+    grid-area: actions;
   }
 }
 
