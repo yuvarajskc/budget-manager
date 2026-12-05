@@ -77,18 +77,19 @@ edit forms.
 
 ## Phase 6: User Story 4 - Collapse activity on portrait phones (Priority: P2)
 
-**Goal**: Allow users to collapse and expand the activity form and transaction
-list on mobile portrait, keeping the content expanded outside that viewport.
+**Goal**: Allow users to collapse and expand the new-transaction form on mobile
+portrait while keeping the transaction list visible.
 
-**Independent Test**: On mobile portrait, collapse and expand the activity
-content using the keyboard. Rotate to landscape and verify the content is
-visible and the toggle is absent; verify transaction data is unchanged.
+**Independent Test**: On mobile portrait, collapse and expand the entry form
+using the keyboard. Verify the transaction list remains visible. Rotate to
+landscape and verify the form is visible and the toggle is absent; verify
+transaction data is unchanged.
 
 ### Implementation
 
-- [X] T004 [US4] Add a portrait-only collapse/expand button with decorative icon, accessible name, `aria-expanded`, and `aria-controls` to the activity heading in `index.html`; wrap the activity form and transaction-list content in the controlled region.
+- [X] T004 [US4] Add a portrait-only collapse/expand button with decorative icon, accessible name, `aria-expanded`, and `aria-controls` to the activity heading in `index.html`; associate it with the entry form only.
 - [X] T005 [US4] Style the activity toggle and its mobile-portrait visibility in `styles.css`, keeping the heading and toggle visible when the controlled activity content is collapsed.
-- [X] T006 [US4] Add transient activity-toggle behavior in `app.js`: start expanded, update the controlled content and accessible state on activation, show the control only in mobile portrait, and restore expanded content when leaving that viewport.
+- [X] T006 [US4] Add transient activity-toggle behavior in `app.js`: start the entry form expanded, update only the form visibility and accessible state on activation, show the control only in mobile portrait, and restore the form when leaving that viewport.
 
 **Checkpoint**: User Story 4 can be verified independently at mobile
 portrait and landscape sizes.
@@ -100,6 +101,7 @@ constraints.
 
 - [X] T007 Run `node --check app.js` and complete the responsive, percentage, default-category, accessibility, and browser-storage scenarios in `specs/003-transaction-mobile-polish/quickstart.md`.
 - [X] T008 Visually distinguish category percentages from amounts with a readable badge treatment in `index.html` and `styles.css`, render the separate values from `app.js`, and verify their visual hierarchy in the browser.
+- [X] T009 Limit the mobile portrait toggle to the new-transaction form, leaving the transaction list visible, in `index.html` and `app.js`; align the behavior documentation in the feature spec and UI contract.
 
 ## Dependencies & Execution Order
 

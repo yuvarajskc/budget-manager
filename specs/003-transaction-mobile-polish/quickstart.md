@@ -43,13 +43,13 @@ build process is required.
 7. **Expense default**: On load and after successfully adding a transaction,
    verify Expense is selected in the new-entry form. Edit a non-Expense
    transaction and verify its actual category remains selected.
-8. **Collapse and expand activity**: In mobile portrait, keyboard-focus the
-   activity control and activate it. Verify the form and list hide while the
-   heading and expand control remain. Activate expand and verify the content
-   returns unchanged.
-9. **Orientation change**: Collapse activity, rotate to landscape, and verify
-   its content is visible and the control is absent. Return to portrait and
-   verify the section is expanded.
+8. **Collapse and expand entry form**: In mobile portrait, keyboard-focus the
+   activity control and activate it. Verify the entry fields and submit button
+   hide while the transaction list, heading, and expand control remain.
+   Activate expand and verify the form returns unchanged.
+9. **Orientation change**: Collapse the entry form, rotate to landscape, and
+   verify the form is visible and the control is absent. Return to portrait
+   and verify the form is expanded.
 10. **Accessibility**: Check that the activity button's accessible name,
     `aria-expanded`, and controlled-region association reflect its state; its
     keyboard focus is visible. Verify category percentages are readable text.

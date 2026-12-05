@@ -50,9 +50,10 @@
 
 ### Use an accessible, transient activity toggle
 
-- **Decision**: Keep the activity section expanded on initial load. Add a
+- **Decision**: Keep the new-transaction form expanded on initial load. Add a
   keyboard-operable control with a changing accessible label, `aria-expanded`,
-  and `aria-controls`; return to expanded whenever the viewport leaves mobile
+  and `aria-controls` for that form only; leave the transaction list visible
+  and return the form to expanded whenever the viewport leaves mobile
   portrait.
 - **Rationale**: An expanded initial state preserves current behavior. A
   transient collapse keeps the feature scoped to presentation and provides a

@@ -34,9 +34,9 @@ stored in browser storage.
 
 | State | Behavior |
 |---|---|
-| Expanded | Activity form and transaction list are visible. This is the initial state. |
-| Collapsed | On mobile portrait only, the form and list are hidden while the section heading and expand control remain available. |
-| Viewport leaves mobile portrait | Activity content becomes visible and the control state returns to expanded. |
+| Expanded | The new-transaction form is visible. This is the initial state; the transaction list is independently visible. |
+| Collapsed | On mobile portrait only, the new-transaction form is hidden while the transaction list, section heading, and expand control remain available. |
+| Viewport leaves mobile portrait | The new-transaction form becomes visible and the control state returns to expanded. |
 
 ## Persisted Transaction State
 
