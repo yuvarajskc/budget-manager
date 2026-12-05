@@ -98,7 +98,7 @@ portrait and landscape sizes.
 **Purpose**: Verify feature behavior and preserve existing application
 constraints.
 
-- [X] T007 Run `node --check app.js` and complete the responsive, percentage, default-category, accessibility, and session-only scenarios in `specs/003-transaction-mobile-polish/quickstart.md`.
+- [X] T007 Run `node --check app.js` and complete the responsive, percentage, default-category, accessibility, and browser-storage scenarios in `specs/003-transaction-mobile-polish/quickstart.md`.
 - [X] T008 Visually distinguish category percentages from amounts with a readable badge treatment in `index.html` and `styles.css`, render the separate values from `app.js`, and verify their visual hierarchy in the browser.
 
 ## Dependencies & Execution Order

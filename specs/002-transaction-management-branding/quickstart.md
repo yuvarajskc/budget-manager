@@ -13,7 +13,7 @@
 2. Verify the visible heading and browser/page title both say **Money
    Manager**.
 3. Use the manual scenarios below. Reload the page to confirm transactions
-   remain session-only.
+   remain available from browser storage.
 4. From the repository root, run `node --check app.js` and confirm there is no
    syntax error.
 

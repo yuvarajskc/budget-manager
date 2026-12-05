@@ -2,12 +2,13 @@
 
 ## Decisions
 
-### Preserve one in-memory transaction collection
+### Preserve one transaction collection and persist it locally
 
-- **Decision**: Continue using the existing transaction array as the sole
-  source of truth. Use each transaction's unique `entryOrder` value to locate
-  it for editing or removal. Keep `entryOrder` unchanged when details are
-  edited, and remove only the selected entry when removal is confirmed.
+- **Decision**: Continue using the existing transaction array as the in-page
+  source of truth and persist it in browser local storage after each change.
+  Use each transaction's unique `entryOrder` value to locate it for editing
+  or removal. Keep `entryOrder` unchanged when details are edited, and remove
+  only the selected entry when removal is confirmed.
 - **Rationale**: The current app already assigns unique, increasing entry
   order values and derives grouping, totals, and the chart from this
   collection. Reusing this identity avoids adding redundant state or changing
@@ -15,7 +16,7 @@
 - **Alternatives considered**: Identify transactions by their visible names or
   current list indexes. Names can repeat, and grouped-list indexes change
   after edits and removals. Add a second ID field; this is unnecessary for the
-  current session-only feature.
+  browser-local feature.
 
 ### Reuse existing validation and derive all summaries
 

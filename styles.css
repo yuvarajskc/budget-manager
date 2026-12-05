@@ -203,9 +203,10 @@ h1 {
 
 .privacy-note {
   flex: 0 0 auto;
+  max-width: min(100%, 24rem);
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   background: rgb(255 255 255 / 72%);
 }
 

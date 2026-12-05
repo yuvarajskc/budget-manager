@@ -10,14 +10,17 @@ const CATEGORIES = [
   { name: "Expense", className: "expense", colorVariable: "--category-expense" },
 ];
 
+const STORAGE_KEY = "money-manager.transactions.v1";
 const transactions = [];
 let nextEntryOrder = 0;
 let categoryChart = null;
+let storageWritable = true;
 
 const generationDate = document.getElementById("generation-date");
 const balanceCard = document.getElementById("net-balance-card");
 const balanceAmount = document.getElementById("net-balance-amount");
 const balanceStatus = document.getElementById("net-balance-status");
+const storageStatus = document.getElementById("storage-status");
 const transactionForm = document.getElementById("transaction-form");
 const nameInput = document.getElementById("transaction-name");
 const categoryInput = document.getElementById("transaction-category");
@@ -112,6 +115,88 @@ function getDecimalPlaces(value) {
 
 function roundToDecimalPlaces(value, decimalPlaces) {
   return Number(value.toFixed(decimalPlaces));
+}
+
+function isValidSavedState(value) {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    value.version !== 1 ||
+    !Array.isArray(value.transactions) ||
+    !Number.isInteger(value.nextEntryOrder) ||
+    value.nextEntryOrder < 0
+  ) {
+    return false;
+  }
+
+  const entryOrders = new Set();
+  for (const transaction of value.transactions) {
+    if (
+      !transaction ||
+      typeof transaction.name !== "string" ||
+      !transaction.name.trim() ||
+      !CATEGORIES.some((category) => category.name === transaction.category) ||
+      typeof transaction.amount !== "number" ||
+      !Number.isFinite(transaction.amount) ||
+      transaction.amount <= 0 ||
+      !Number.isInteger(transaction.decimalPlaces) ||
+      transaction.decimalPlaces < 0 ||
+      transaction.decimalPlaces > 15 ||
+      !Number.isInteger(transaction.entryOrder) ||
+      transaction.entryOrder < 0 ||
+      entryOrders.has(transaction.entryOrder)
+    ) {
+      return false;
+    }
+
+    entryOrders.add(transaction.entryOrder);
+  }
+
+  return [...entryOrders].every(
+    (entryOrder) => entryOrder < value.nextEntryOrder,
+  );
+}
+
+function loadSavedTransactions() {
+  const serializedState = window.localStorage.getItem(STORAGE_KEY);
+  if (serializedState === null) {
+    return;
+  }
+
+  let savedState;
+  try {
+    savedState = JSON.parse(serializedState);
+  } catch {
+    throw new Error("Saved transactions are not valid JSON.");
+  }
+
+  if (!isValidSavedState(savedState)) {
+    throw new Error("Saved transactions have an unsupported or invalid format.");
+  }
+
+  transactions.push(...savedState.transactions);
+  nextEntryOrder = savedState.nextEntryOrder;
+}
+
+function persistTransactions() {
+  if (!storageWritable) {
+    return;
+  }
+
+  const savedState = {
+    version: 1,
+    nextEntryOrder,
+    transactions,
+  };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+    storageStatus.textContent = "Transactions saved in this browser only.";
+  } catch (error) {
+    storageStatus.textContent =
+      "Could not save transactions in this browser. Changes will last only until this page is closed.";
+    console.error("Could not save transactions to browser storage.", error);
+  }
 }
 
 function initializeGenerationDate() {
@@ -308,6 +393,7 @@ function handleEditTransactionSubmit(event) {
   transaction.category = category;
   transaction.amount = Number(amountText);
   transaction.decimalPlaces = getDecimalPlaces(amountText);
+  persistTransactions();
   editingEntryOrder = null;
   editTrigger = null;
   editDialog.close();
@@ -341,6 +427,7 @@ function handleTransactionRemoval(transaction) {
   }
 
   transactions.splice(transactionIndex, 1);
+  persistTransactions();
   renderTransactions();
   updateTotalsAndChart();
 }
@@ -532,6 +619,7 @@ function handleTransactionSubmit(event) {
     entryOrder: nextEntryOrder,
   });
   nextEntryOrder += 1;
+  persistTransactions();
 
   renderTransactions();
   updateTotalsAndChart();
@@ -561,6 +649,14 @@ activityToggle.addEventListener("click", () => {
 });
 mobilePortraitQuery.addEventListener("change", synchronizeActivityViewport);
 synchronizeActivityViewport();
+try {
+  loadSavedTransactions();
+} catch (error) {
+  storageWritable = false;
+  storageStatus.textContent =
+    "Could not load saved transactions. Existing browser data was left untouched, and changes in this tab will not be saved.";
+  console.error("Could not load transactions from browser storage.", error);
+}
 document
   .getElementById("cancel-transaction-edit")
   .addEventListener("click", () => editDialog.close());

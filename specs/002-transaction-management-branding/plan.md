@@ -9,8 +9,8 @@
 Add accessible edit and remove actions to every transaction, preserve the
 existing grouped order and derived summaries after changes, and rename the
 page to Money Manager. The implementation remains a single-page vanilla
-JavaScript app with in-memory transaction state and the existing Chart.js
-dependency; no build tooling, storage, or new runtime dependencies are needed.
+JavaScript app with browser-local transaction storage and the existing
+Chart.js dependency; no build tooling or new runtime dependencies are needed.
 
 ## Technical Context
 
@@ -19,7 +19,7 @@ dependency; no build tooling, storage, or new runtime dependencies are needed.
 **Primary Dependencies**: Browser DOM APIs; existing Chart.js 4.4.7 CDN for the
 pie chart. No new dependencies.
 
-**Storage**: In-memory transaction array for the page session only.
+**Storage**: Browser local storage for this browser and device only.
 
 **Testing**: `node --check app.js`, followed by manual acceptance and
 accessibility checks in current Chrome, Safari, Firefox, and Edge at mobile
@@ -33,11 +33,11 @@ and desktop viewport sizes.
 balance reflect each saved edit or confirmed removal within one second.
 
 **Constraints**: Preserve vanilla HTML, CSS, and JavaScript; do not add a
-server, build step, framework, or dependency. Keep all transaction state in
-memory. Maintain keyboard accessibility, visible focus, and responsive
-behavior.
+server, build step, framework, or dependency. Keep transaction data in
+browser-local storage without server sync. Maintain keyboard accessibility,
+visible focus, and responsive behavior.
 
-**Scale/Scope**: One page, three transaction categories, and session-local
+**Scale/Scope**: One page, three transaction categories, and browser-local
 transactions; changes are limited to the transaction list interactions and
 product title.
 
@@ -48,8 +48,8 @@ product title.
 - **I. Vanilla-First Client Architecture**: PASS. The plan uses existing
   browser APIs and the existing approved chart library; it adds no framework,
   build system, or runtime dependency.
-- **II. In-Memory-Only State**: PASS. Edits and removals affect only the
-  in-memory transaction collection; no data is persisted.
+- **II. Browser-Local Transaction Storage**: PASS. Transactions persist in
+  local storage on this device; transient interface state remains in memory.
 - **III. Evergreen Browser Compatibility**: PASS. The interactions use
   interoperable browser controls and APIs.
 - **IV. Accessible, Responsive Interfaces**: PASS. Both actions will have
@@ -59,9 +59,10 @@ product title.
   visual hierarchy and reuse the app's established styling.
 - **Technology and Runtime Constraints**: PASS. The static client-only
   architecture and existing Chart.js dependency are retained.
-- **Pre-research gate**: PASS. No constitution exceptions are required.
+- **Pre-research gate**: PASS. Browser-local transaction storage is the
+  approved current principle.
 - **Post-design gate**: PASS. The planned data model and UI interactions retain
-  the in-memory-only state, existing runtime stack, accessible controls, and
+  browser-local storage, the existing runtime stack, accessible controls, and
   responsive behavior required by the constitution.
 
 ## Project Structure
