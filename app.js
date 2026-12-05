@@ -34,10 +34,39 @@ const listEmpty = document.getElementById("list-empty");
 const chartCanvas = document.getElementById("category-chart");
 const chartEmpty = document.getElementById("chart-empty");
 const chartStatus = document.getElementById("chart-status");
+const activityToggle = document.getElementById("activity-toggle");
+const activityContent = document.getElementById("activity-content");
+const mobilePortraitQuery = window.matchMedia(
+  "(max-width: 30rem) and (orientation: portrait)",
+);
 const totalElements = new Map([
-  ["Income", document.getElementById("total-income")],
-  ["Investment", document.getElementById("total-investment")],
-  ["Expense", document.getElementById("total-expense")],
+  [
+    "Income",
+    {
+      amount: document.querySelector("#total-income .total-row__amount"),
+      percentage: document.querySelector(
+        "#total-income .total-row__percentage",
+      ),
+    },
+  ],
+  [
+    "Investment",
+    {
+      amount: document.querySelector("#total-investment .total-row__amount"),
+      percentage: document.querySelector(
+        "#total-investment .total-row__percentage",
+      ),
+    },
+  ],
+  [
+    "Expense",
+    {
+      amount: document.querySelector("#total-expense .total-row__amount"),
+      percentage: document.querySelector(
+        "#total-expense .total-row__percentage",
+      ),
+    },
+  ],
 ]);
 const transactionInputs = new Map([
   ["name", nameInput],
@@ -51,6 +80,9 @@ const editInputs = new Map([
 ]);
 let editingEntryOrder = null;
 let editTrigger = null;
+const percentageFormatter = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 1,
+});
 
 function getCategoryColor(category) {
   const value = getComputedStyle(document.documentElement)
@@ -363,13 +395,30 @@ function updateNetBalance(totals) {
       : "Positive";
 }
 
+function formatCategoryPercentage(category, categoryTotal, incomeTotal) {
+  if (incomeTotal === 0) {
+    return "—";
+  }
+
+  const percentage =
+    category === "Income" ? 100 : (categoryTotal / incomeTotal) * 100;
+  return `${percentageFormatter.format(percentage)}%`;
+}
+
 function updateTotalsAndChart() {
   const totals = getCategoryTotals();
+  const incomeTotal = totals.get("Income");
 
   for (const category of CATEGORIES) {
-    totalElements.get(category.name).textContent = formatAmount(
-      totals.get(category.name),
+    const categoryTotal = totals.get(category.name);
+    const percentage = formatCategoryPercentage(
+      category.name,
+      categoryTotal,
+      incomeTotal,
     );
+    const totalElement = totalElements.get(category.name);
+    totalElement.amount.textContent = formatAmount(categoryTotal);
+    totalElement.percentage.textContent = `(${percentage})`;
   }
 
   updateNetBalance(totals);
@@ -382,6 +431,24 @@ function updateTotalsAndChart() {
       totals.get(category.name),
     );
     categoryChart.update("none");
+  }
+}
+
+function setActivityExpanded(isExpanded) {
+  activityContent.hidden = !isExpanded;
+  activityToggle.setAttribute("aria-expanded", String(isExpanded));
+  activityToggle.setAttribute(
+    "aria-label",
+    `${isExpanded ? "Collapse" : "Expand"} activity`,
+  );
+}
+
+function synchronizeActivityViewport() {
+  const isMobilePortrait = mobilePortraitQuery.matches;
+  activityToggle.hidden = !isMobilePortrait;
+
+  if (!isMobilePortrait) {
+    setActivityExpanded(true);
   }
 }
 
@@ -488,6 +555,12 @@ for (const [inputs, errorElement] of [
 
 transactionForm.addEventListener("submit", handleTransactionSubmit);
 editForm.addEventListener("submit", handleEditTransactionSubmit);
+activityToggle.addEventListener("click", () => {
+  const isExpanded = activityToggle.getAttribute("aria-expanded") === "true";
+  setActivityExpanded(!isExpanded);
+});
+mobilePortraitQuery.addEventListener("change", synchronizeActivityViewport);
+synchronizeActivityViewport();
 document
   .getElementById("cancel-transaction-edit")
   .addEventListener("click", () => editDialog.close());
