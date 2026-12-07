@@ -217,6 +217,100 @@ h1 {
   gap: clamp(1rem, 2.3vw, 1.75rem);
 }
 
+.period-toolbar {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: clamp(1rem, 2.3vw, 1.75rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.period-toolbar__topline {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.period-toolbar__selection {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.period-toolbar__selection[hidden] {
+  display: none;
+}
+
+.period-toolbar .period-controls-toggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+}
+
+.toggle-chevron-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: transform 140ms ease;
+}
+
+.period-controls-toggle[aria-expanded="true"] .toggle-chevron-icon,
+.activity-toggle[aria-expanded="true"] .toggle-chevron-icon {
+  transform: rotate(180deg);
+}
+
+.period-field {
+  width: min(100%, 16rem);
+}
+
+.period-view-field {
+  width: min(100%, 13rem);
+}
+
+.field-help {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.data-actions .button {
+  min-height: 2.75rem;
+  gap: var(--space-2);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+}
+
+.button__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+}
+
+.data-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+}
+
+.data-status:empty {
+  display: none;
+}
+
+.transaction-stack {
+  display: grid;
+  min-width: 0;
+  gap: clamp(1rem, 2.3vw, 1.75rem);
+}
+
 .panel {
   min-width: 0;
   padding: clamp(1.25rem, 2.5vw, 2rem);
@@ -255,16 +349,6 @@ h1 {
 .activity-toggle:hover {
   border-color: var(--color-focus);
   color: var(--color-text);
-}
-
-.activity-toggle svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  transition: transform 140ms ease;
-}
-
-.activity-toggle[aria-expanded="true"] svg {
-  transform: rotate(180deg);
 }
 
 h2 {
@@ -416,6 +500,20 @@ h3 {
   background: var(--color-page);
 }
 
+.button--danger {
+  background: var(--color-error-surface);
+  color: var(--color-error);
+}
+
+.button--danger:hover {
+  background: #ffe4df;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
 .list-heading {
   display: flex;
   align-items: baseline;
@@ -505,6 +603,12 @@ h3 {
 .transaction-card__name {
   overflow-wrap: anywhere;
   font-weight: 650;
+}
+
+.transaction-card__period {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .transaction-card__amount {
@@ -687,6 +791,16 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
+
+  .period-toolbar__selection {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .period-field,
+  .period-view-field {
+    width: 100%;
+  }
 }
 
 @media (max-width: 30rem) {
@@ -728,6 +842,22 @@ h3 {
 
   .privacy-note {
     font-size: 0.76rem;
+  }
+
+  .period-toolbar {
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+
+  .data-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-actions .button {
+    min-width: 0;
+    padding-inline: 0.45rem;
+    font-size: 0.78rem;
   }
 }
 

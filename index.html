@@ -54,38 +54,208 @@
         </div>
       </header>
 
-      <div class="dashboard-grid">
-        <section class="panel transaction-panel" aria-labelledby="entry-heading">
-          <div class="section-heading section-heading--activity">
-            <div>
-              <p class="eyebrow">Your activity</p>
-              <h2 id="entry-heading">Transactions</h2>
-            </div>
-            <button
-              id="activity-toggle"
-              class="activity-toggle"
-              type="button"
-              aria-label="Collapse transaction entry form"
-              aria-expanded="true"
-              aria-controls="transaction-form"
-              hidden
+      <section
+        class="period-toolbar"
+        aria-label="Period selection and saved-data actions"
+      >
+        <div class="period-toolbar__topline">
+          <button
+            id="period-controls-toggle"
+            class="button button--secondary period-controls-toggle"
+            type="button"
+            aria-label="Hide period controls"
+            title="Hide period controls"
+            aria-controls="period-toolbar-selection"
+            aria-expanded="true"
+          >
+            <svg
+              class="toggle-chevron-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </button>
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="period-toolbar-selection" class="period-toolbar__selection">
+          <div class="form-field period-field">
+            <label for="period-input">Month and year</label>
+            <input
+              id="period-input"
+              name="period"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="MMYYYY"
+              aria-describedby="period-help period-error"
+            />
+            <span id="period-help" class="field-help">
+              Enter a month and year, for example 122026.
+            </span>
+            <p id="period-error" class="form-error" role="alert" hidden></p>
           </div>
 
-          <div class="transaction-panel__content">
+          <div class="form-field period-view-field">
+            <label for="period-view">View</label>
+            <select id="period-view" name="view">
+              <option value="monthly" selected>Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="data-actions" aria-label="Saved data actions">
+          <button
+            id="clear-page"
+            class="button button--secondary"
+            type="button"
+            title="Clear the page without deleting saved transactions"
+          >
+            <svg
+              class="button__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            Clear Page
+          </button>
+          <button
+            id="clear-data"
+            class="button button--danger"
+            type="button"
+            title="Permanently delete all saved transactions"
+          >
+            <svg
+              class="button__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="m19 6-1 14H6L5 6" />
+              <path d="M10 11v5M14 11v5" />
+            </svg>
+            Clear Saved Data
+          </button>
+          <button
+            id="export-json"
+            class="button button--secondary"
+            type="button"
+            title="Export all saved transactions as a JSON file"
+          >
+            <svg
+              class="button__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="m7 10 5 5 5-5M12 15V3" />
+            </svg>
+            Export JSON
+          </button>
+          <button
+            id="import-json"
+            class="button button--secondary"
+            type="button"
+            title="Import and restore transactions from a JSON file"
+          >
+            <svg
+              class="button__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="m7 10 5-5 5 5M12 5v12" />
+            </svg>
+            Import JSON
+          </button>
+          <input
+            id="import-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+        </div>
+        <p
+          id="data-status"
+          class="data-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <div class="dashboard-grid">
+        <div class="transaction-stack">
+          <section
+            class="panel transaction-panel"
+            aria-labelledby="entry-heading"
+          >
+            <div class="section-heading section-heading--activity">
+              <div>
+                <p class="eyebrow">Your activity</p>
+                <h2 id="entry-heading">Add a transaction</h2>
+              </div>
+              <button
+                id="activity-toggle"
+                class="activity-toggle"
+                type="button"
+                aria-label="Collapse transaction entry form"
+                title="Collapse transaction entry form"
+                aria-expanded="true"
+                aria-controls="transaction-form"
+                hidden
+              >
+                <svg
+                  class="toggle-chevron-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </div>
+
             <form id="transaction-form" class="transaction-form" novalidate>
               <div class="form-field">
                 <label for="transaction-name">Transaction name</label>
@@ -132,18 +302,35 @@
               </div>
 
               <p id="form-error" class="form-error" role="alert" hidden></p>
+              <p id="period-required" class="field-help">
+                Select a month and year before adding a transaction.
+              </p>
 
-              <button class="button button--primary" type="submit">
+              <button
+                id="add-transaction-button"
+                class="button button--primary"
+                type="submit"
+                disabled
+              >
                 Add Transaction
               </button>
             </form>
+          </section>
 
-            <div class="list-heading">
-              <h3>All transactions</h3>
+          <section
+            id="transactions-section"
+            class="panel transactions-panel"
+            aria-labelledby="transactions-heading"
+          >
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Period activity</p>
+                <h2 id="transactions-heading">All transactions</h2>
+              </div>
               <span class="list-order-note">Grouped by category</span>
             </div>
             <p id="list-empty" class="empty-state">
-              No transactions yet. Add one above to get started.
+              Select a month and year to see transactions.
             </p>
             <ul
               id="transaction-list"
@@ -151,8 +338,8 @@
               aria-label="Transactions grouped by category"
               hidden
             ></ul>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <section class="panel overview-panel" aria-labelledby="overview-heading">
           <div class="section-heading">
@@ -219,8 +406,8 @@
       <footer class="page-footer">
         <p>
           Your transactions stay in this browser on this device. They are not
-          encrypted, backed up, or synced to other devices. Use this app only
-          on a device you trust.
+          encrypted or automatically synced. Export JSON to create your own
+          backup, and use this app only on a device you trust.
         </p>
       </footer>
     </main>

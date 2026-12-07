@@ -10,17 +10,34 @@ const CATEGORIES = [
   { name: "Expense", className: "expense", colorVariable: "--category-expense" },
 ];
 
-const STORAGE_KEY = "money-manager.transactions.v1";
-const transactions = [];
+const LEGACY_STORAGE_KEY = "money-manager.transactions.v1";
+const STORAGE_KEY = "money-manager.transactions.v2";
+const PERIOD_STORAGE_KEY = "money-manager.selected-period.v1";
+let transactions = [];
 let nextEntryOrder = 0;
 let categoryChart = null;
 let storageWritable = true;
+let activePeriod = "";
+let activeView = "monthly";
 
 const generationDate = document.getElementById("generation-date");
 const balanceCard = document.getElementById("net-balance-card");
 const balanceAmount = document.getElementById("net-balance-amount");
 const balanceStatus = document.getElementById("net-balance-status");
 const storageStatus = document.getElementById("storage-status");
+const periodInput = document.getElementById("period-input");
+const periodView = document.getElementById("period-view");
+const periodSelection = document.getElementById("period-toolbar-selection");
+const periodControlsToggle = document.getElementById("period-controls-toggle");
+const periodError = document.getElementById("period-error");
+const periodRequired = document.getElementById("period-required");
+const addTransactionButton = document.getElementById("add-transaction-button");
+const dataStatus = document.getElementById("data-status");
+const clearPageButton = document.getElementById("clear-page");
+const clearDataButton = document.getElementById("clear-data");
+const exportJsonButton = document.getElementById("export-json");
+const importJsonButton = document.getElementById("import-json");
+const importFileInput = document.getElementById("import-file");
 const transactionForm = document.getElementById("transaction-form");
 const nameInput = document.getElementById("transaction-name");
 const categoryInput = document.getElementById("transaction-category");
@@ -116,11 +133,55 @@ function roundToDecimalPlaces(value, decimalPlaces) {
   return Number(value.toFixed(decimalPlaces));
 }
 
-function isValidSavedState(value) {
+function isValidPeriod(value) {
+  if (typeof value !== "string" || !/^\d{6}$/.test(value)) {
+    return false;
+  }
+
+  const month = Number(value.slice(0, 2));
+  const year = Number(value.slice(2));
+  return month >= 1 && month <= 12 && year >= 1;
+}
+
+function periodToStorageValue(value) {
+  return isValidPeriod(value)
+    ? `${value.slice(2)}-${value.slice(0, 2)}`
+    : null;
+}
+
+function getCurrentPeriod() {
+  const today = new Date();
+  const year = String(today.getFullYear()).padStart(4, "0");
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  return `${year}-${month}`;
+}
+
+function isValidTransaction(transaction, requirePeriod) {
+  return Boolean(
+    transaction &&
+      typeof transaction.name === "string" &&
+      transaction.name.trim() &&
+      CATEGORIES.some((category) => category.name === transaction.category) &&
+      typeof transaction.amount === "number" &&
+      Number.isFinite(transaction.amount) &&
+      transaction.amount > 0 &&
+      Number.isInteger(transaction.decimalPlaces) &&
+      transaction.decimalPlaces >= 0 &&
+      transaction.decimalPlaces <= 15 &&
+      Number.isInteger(transaction.entryOrder) &&
+      transaction.entryOrder >= 0 &&
+      (!requirePeriod ||
+        (typeof transaction.period === "string" &&
+          /^\d{4}-(0[1-9]|1[0-2])$/.test(transaction.period) &&
+          Number(transaction.period.slice(0, 4)) >= 1)),
+  );
+}
+
+function isValidSavedState(value, version, requirePeriod) {
   if (
     !value ||
     typeof value !== "object" ||
-    value.version !== 1 ||
+    value.version !== version ||
     !Array.isArray(value.transactions) ||
     !Number.isInteger(value.nextEntryOrder) ||
     value.nextEntryOrder < 0
@@ -131,18 +192,7 @@ function isValidSavedState(value) {
   const entryOrders = new Set();
   for (const transaction of value.transactions) {
     if (
-      !transaction ||
-      typeof transaction.name !== "string" ||
-      !transaction.name.trim() ||
-      !CATEGORIES.some((category) => category.name === transaction.category) ||
-      typeof transaction.amount !== "number" ||
-      !Number.isFinite(transaction.amount) ||
-      transaction.amount <= 0 ||
-      !Number.isInteger(transaction.decimalPlaces) ||
-      transaction.decimalPlaces < 0 ||
-      transaction.decimalPlaces > 15 ||
-      !Number.isInteger(transaction.entryOrder) ||
-      transaction.entryOrder < 0 ||
+      !isValidTransaction(transaction, requirePeriod) ||
       entryOrders.has(transaction.entryOrder)
     ) {
       return false;
@@ -156,46 +206,183 @@ function isValidSavedState(value) {
   );
 }
 
-function loadSavedTransactions() {
-  const serializedState = window.localStorage.getItem(STORAGE_KEY);
-  if (serializedState === null) {
-    return;
-  }
-
-  let savedState;
+function parseSavedState(serializedState, storageKey) {
   try {
-    savedState = JSON.parse(serializedState);
+    return JSON.parse(serializedState);
   } catch {
-    throw new Error("Saved transactions are not valid JSON.");
+    throw new Error(`Saved transactions in ${storageKey} are not valid JSON.`);
   }
-
-  if (!isValidSavedState(savedState)) {
-    throw new Error("Saved transactions have an unsupported or invalid format.");
-  }
-
-  transactions.push(...savedState.transactions);
-  nextEntryOrder = savedState.nextEntryOrder;
 }
 
-function persistTransactions() {
-  if (!storageWritable) {
+function loadSavedTransactions() {
+  const serializedState = window.localStorage.getItem(STORAGE_KEY);
+  if (serializedState !== null) {
+    const savedState = parseSavedState(serializedState, STORAGE_KEY);
+    if (!isValidSavedState(savedState, 2, true)) {
+      throw new Error(
+        "Saved transactions have an unsupported or invalid format.",
+      );
+    }
+
+    transactions = savedState.transactions;
+    nextEntryOrder = savedState.nextEntryOrder;
     return;
+  }
+
+  const legacySerializedState = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (legacySerializedState === null) {
+    return;
+  }
+
+  const legacyState = parseSavedState(
+    legacySerializedState,
+    LEGACY_STORAGE_KEY,
+  );
+  if (!isValidSavedState(legacyState, 1, false)) {
+    throw new Error(
+      "Saved transactions have an unsupported or invalid format.",
+    );
+  }
+
+  const legacyPeriod = getCurrentPeriod();
+  const migratedState = {
+    version: 2,
+    nextEntryOrder: legacyState.nextEntryOrder,
+    transactions: legacyState.transactions.map((transaction) => ({
+      ...transaction,
+      period: legacyPeriod,
+    })),
+  };
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migratedState));
+  try {
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch (error) {
+    storageStatus.textContent =
+      "Transactions were migrated, but the previous saved copy could not be removed.";
+    console.error("Could not remove the legacy transaction copy.", error);
+  }
+  transactions = migratedState.transactions;
+  nextEntryOrder = migratedState.nextEntryOrder;
+}
+
+function persistTransactions(
+  updatedTransactions,
+  updatedNextEntryOrder,
+  removeLegacyCopy = false,
+) {
+  if (!storageWritable) {
+    dataStatus.textContent =
+      "Saved data is not writable in this browser. No saved transactions were changed.";
+    return false;
+  }
+
+  let previousState;
+  if (removeLegacyCopy) {
+    try {
+      previousState = window.localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      dataStatus.textContent =
+        "Could not safely replace saved transactions in this browser.";
+      console.error(
+        "Could not read the previous saved transaction state.",
+        error,
+      );
+      return false;
+    }
   }
 
   const savedState = {
-    version: 1,
-    nextEntryOrder,
-    transactions,
+    version: 2,
+    nextEntryOrder: updatedNextEntryOrder,
+    transactions: updatedTransactions,
   };
 
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+    if (removeLegacyCopy) {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
     storageStatus.textContent = "Transactions saved in this browser only.";
+    dataStatus.textContent = "";
+    return true;
   } catch (error) {
-    storageStatus.textContent =
-      "Could not save transactions in this browser. Changes will last only until this page is closed.";
+    let rollbackSucceeded = true;
+    if (removeLegacyCopy) {
+      try {
+        if (previousState === null) {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } else {
+          window.localStorage.setItem(STORAGE_KEY, previousState);
+        }
+      } catch (rollbackError) {
+        rollbackSucceeded = false;
+        console.error(
+          "Could not restore the previous transaction state.",
+          rollbackError,
+        );
+      }
+    }
+    storageStatus.textContent = rollbackSucceeded
+      ? "Could not save transactions in this browser. " +
+        "Existing saved data was preserved."
+      : "Could not save or restore the previous transaction data. " +
+        "Check browser storage.";
+    dataStatus.textContent = rollbackSucceeded
+      ? "Could not update saved data. Existing transactions were not changed."
+      : "Could not update or restore saved data. " +
+        "Check browser storage before continuing.";
     console.error("Could not save transactions to browser storage.", error);
+    return false;
   }
+}
+
+function persistSelectedPeriod(period) {
+  try {
+    if (period) {
+      window.localStorage.setItem(PERIOD_STORAGE_KEY, period);
+    } else {
+      window.localStorage.removeItem(PERIOD_STORAGE_KEY);
+    }
+    return true;
+  } catch (error) {
+    dataStatus.textContent = "Could not save the selected period in this browser.";
+    console.error("Could not save the selected period.", error);
+    return false;
+  }
+}
+
+function loadSelectedPeriod() {
+  let savedPeriod;
+  try {
+    savedPeriod = window.localStorage.getItem(PERIOD_STORAGE_KEY);
+  } catch (error) {
+    storageWritable = false;
+    storageStatus.textContent =
+      "Could not load the selected period from this browser.";
+    console.error("Could not load the selected period.", error);
+    return;
+  }
+
+  if (savedPeriod === null) {
+    return;
+  }
+
+  if (!isValidPeriod(savedPeriod)) {
+    periodError.textContent =
+      "The saved period is invalid. Enter a valid month and year in MMYYYY format.";
+    periodError.hidden = false;
+    periodInput.setAttribute("aria-invalid", "true");
+    return;
+  }
+
+  activePeriod = savedPeriod;
+  periodInput.value = savedPeriod;
+}
+
+function updatePeriodControls() {
+  addTransactionButton.disabled =
+    !activePeriod || periodInput.value !== activePeriod || !storageWritable;
+  periodRequired.hidden = Boolean(activePeriod);
 }
 
 function initializeGenerationDate() {
@@ -253,12 +440,34 @@ function getSortedTransactions() {
     CATEGORIES.map((category, index) => [category.name, index]),
   );
 
-  return [...transactions].sort((first, second) => {
+  return getVisibleTransactions().sort((first, second) => {
     const categoryDifference =
       categoryOrder.get(first.category) - categoryOrder.get(second.category);
 
     return categoryDifference || first.entryOrder - second.entryOrder;
   });
+}
+
+function getVisibleTransactions() {
+  if (!activePeriod) {
+    return [];
+  }
+
+  const selectedStoragePeriod = periodToStorageValue(activePeriod);
+  const selectedYear = selectedStoragePeriod.slice(0, 4);
+  return transactions.filter((transaction) =>
+    activeView === "yearly"
+      ? transaction.period.slice(0, 4) === selectedYear
+      : transaction.period === selectedStoragePeriod,
+  );
+}
+
+function formatTransactionPeriod(period) {
+  const [year, month] = period.split("-");
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    year: "numeric",
+  }).format(new Date(Number(year), Number(month) - 1, 1));
 }
 
 function createTransactionAction(action, transaction) {
@@ -313,6 +522,11 @@ function renderTransactions() {
 
   transactionList.hidden = !hasTransactions;
   listEmpty.hidden = hasTransactions;
+  listEmpty.textContent = !activePeriod
+    ? "Select a month and year to see transactions."
+    : activeView === "yearly"
+      ? "No transactions for this year yet."
+      : "No transactions for this month yet.";
 
   for (const transaction of sortedTransactions) {
     const category = CATEGORIES.find(
@@ -323,6 +537,7 @@ function renderTransactions() {
     const name = document.createElement("span");
     const categoryLabel = document.createElement("span");
     const categoryDot = document.createElement("span");
+    const periodLabel = document.createElement("span");
     const amount = document.createElement("strong");
     const actions = document.createElement("div");
 
@@ -335,6 +550,10 @@ function renderTransactions() {
     categoryDot.className = "category-dot";
     categoryDot.setAttribute("aria-hidden", "true");
     categoryLabel.append(categoryDot, document.createTextNode(category.name));
+    if (activeView === "yearly") {
+      periodLabel.className = "transaction-card__period";
+      periodLabel.textContent = formatTransactionPeriod(transaction.period);
+    }
     amount.className = "transaction-card__amount";
     amount.textContent = formatAmount(transaction.amount);
     actions.append(
@@ -342,6 +561,9 @@ function renderTransactions() {
       createTransactionAction("remove", transaction),
     );
     details.append(name, categoryLabel);
+    if (activeView === "yearly") {
+      details.append(periodLabel);
+    }
     item.append(details, amount, actions);
     transactionList.append(item);
   }
@@ -388,11 +610,20 @@ function handleEditTransactionSubmit(event) {
     throw new Error(`Transaction ${entryOrder} is no longer available to edit.`);
   }
 
-  transaction.name = name;
-  transaction.category = category;
-  transaction.amount = Number(amountText);
-  transaction.decimalPlaces = getDecimalPlaces(amountText);
-  persistTransactions();
+  const updatedTransaction = {
+    ...transaction,
+    name,
+    category,
+    amount: Number(amountText),
+    decimalPlaces: getDecimalPlaces(amountText),
+  };
+  const updatedTransactions = transactions.map((item) =>
+    item.entryOrder === entryOrder ? updatedTransaction : item,
+  );
+  if (!persistTransactions(updatedTransactions, nextEntryOrder)) {
+    return;
+  }
+  transactions = updatedTransactions;
   editingEntryOrder = null;
   editTrigger = null;
   editDialog.close();
@@ -425,21 +656,26 @@ function handleTransactionRemoval(transaction) {
     );
   }
 
-  transactions.splice(transactionIndex, 1);
-  persistTransactions();
+  const updatedTransactions = transactions.filter(
+    (item) => item.entryOrder !== transaction.entryOrder,
+  );
+  if (!persistTransactions(updatedTransactions, nextEntryOrder)) {
+    return;
+  }
+  transactions = updatedTransactions;
   renderTransactions();
   updateTotalsAndChart();
 }
 
-function getCategoryTotals() {
+function getCategoryTotals(visibleTransactions) {
   const totals = new Map(CATEGORIES.map((category) => [category.name, 0]));
-  const decimalPlaces = transactions.reduce(
+  const decimalPlaces = visibleTransactions.reduce(
     (maximum, transaction) =>
       Math.max(maximum, transaction.decimalPlaces),
     0,
   );
 
-  for (const transaction of transactions) {
+  for (const transaction of visibleTransactions) {
     totals.set(
       transaction.category,
       totals.get(transaction.category) + transaction.amount,
@@ -456,11 +692,11 @@ function getCategoryTotals() {
   return totals;
 }
 
-function updateNetBalance(totals) {
+function updateNetBalance(totals, visibleTransactions) {
   const income = totals.get("Income");
   const investments = totals.get("Investment");
   const expenses = totals.get("Expense");
-  const decimalPlaces = transactions.reduce(
+  const decimalPlaces = visibleTransactions.reduce(
     (maximum, transaction) =>
       Math.max(maximum, transaction.decimalPlaces),
     0,
@@ -492,7 +728,8 @@ function formatCategoryPercentage(category, categoryTotal, incomeTotal) {
 }
 
 function updateTotalsAndChart() {
-  const totals = getCategoryTotals();
+  const visibleTransactions = getVisibleTransactions();
+  const totals = getCategoryTotals(visibleTransactions);
   const incomeTotal = totals.get("Income");
 
   for (const category of CATEGORIES) {
@@ -507,10 +744,15 @@ function updateTotalsAndChart() {
     totalElement.percentage.textContent = `(${percentage})`;
   }
 
-  updateNetBalance(totals);
+  updateNetBalance(totals, visibleTransactions);
 
-  const hasTransactions = transactions.length > 0;
+  const hasTransactions = visibleTransactions.length > 0;
   chartEmpty.hidden = hasTransactions;
+  chartEmpty.textContent = !activePeriod
+    ? "Select a month and year to see your category breakdown."
+    : activeView === "yearly"
+      ? "No transactions for this year yet."
+      : "No transactions for this month yet.";
 
   if (categoryChart) {
     categoryChart.data.datasets[0].data = CATEGORIES.map((category) =>
@@ -527,6 +769,9 @@ function setActivityExpanded(isExpanded) {
     "aria-label",
     `${isExpanded ? "Collapse" : "Expand"} transaction entry form`,
   );
+  activityToggle.title = isExpanded
+    ? "Collapse transaction entry form"
+    : "Expand transaction entry form";
 }
 
 function synchronizeActivityViewport() {
@@ -596,6 +841,20 @@ function handleTransactionSubmit(event) {
   event.preventDefault();
   clearValidationError(transactionInputs, formError);
 
+  if (!activePeriod) {
+    showPeriodError(
+      "Select a valid month and year before adding a transaction.",
+    );
+    periodInput.focus();
+    return;
+  }
+
+  if (!storageWritable) {
+    dataStatus.textContent =
+      "Transactions cannot be saved until browser storage is available.";
+    return;
+  }
+
   const name = nameInput.value.trim();
   const category = categoryInput.value;
   const amountText = amountInput.value.trim();
@@ -610,20 +869,226 @@ function handleTransactionSubmit(event) {
     return;
   }
 
-  transactions.push({
-    name,
-    category,
-    amount: Number(amountText),
-    decimalPlaces: getDecimalPlaces(amountText),
-    entryOrder: nextEntryOrder,
-  });
-  nextEntryOrder += 1;
-  persistTransactions();
+  const updatedTransactions = [
+    ...transactions,
+    {
+      name,
+      category,
+      amount: Number(amountText),
+      decimalPlaces: getDecimalPlaces(amountText),
+      entryOrder: nextEntryOrder,
+      period: periodToStorageValue(activePeriod),
+    },
+  ];
+  const updatedNextEntryOrder = nextEntryOrder + 1;
+  if (!persistTransactions(updatedTransactions, updatedNextEntryOrder)) {
+    return;
+  }
+  transactions = updatedTransactions;
+  nextEntryOrder = updatedNextEntryOrder;
 
   renderTransactions();
   updateTotalsAndChart();
   transactionForm.reset();
+  categoryInput.value = "Expense";
   nameInput.focus();
+}
+
+function showPeriodError(message) {
+  periodError.textContent = message;
+  periodError.hidden = false;
+  periodInput.setAttribute("aria-invalid", "true");
+}
+
+function clearPeriodError() {
+  periodError.textContent = "";
+  periodError.hidden = true;
+  periodInput.removeAttribute("aria-invalid");
+}
+
+function applyPeriodSelection() {
+  const enteredPeriod = periodInput.value.trim();
+  if (!isValidPeriod(enteredPeriod)) {
+    showPeriodError("Enter a valid month and year using the MMYYYY format.");
+    updatePeriodControls();
+    periodInput.focus();
+    return;
+  }
+
+  if (enteredPeriod === activePeriod) {
+    clearPeriodError();
+    updatePeriodControls();
+    return;
+  }
+
+  const hasDraft =
+    nameInput.value.trim() ||
+    amountInput.value.trim() ||
+    categoryInput.value !== "Expense";
+  if (
+    activePeriod &&
+    hasDraft &&
+    !window.confirm(
+      "Changing the month will discard the unsaved transaction. Continue?",
+    )
+  ) {
+    periodInput.value = activePeriod;
+    clearPeriodError();
+    updatePeriodControls();
+    return;
+  }
+
+  if (!persistSelectedPeriod(enteredPeriod)) {
+    return;
+  }
+
+  if (activePeriod && hasDraft) {
+    transactionForm.reset();
+    categoryInput.value = "Expense";
+    clearValidationError(transactionInputs, formError);
+  }
+  activePeriod = enteredPeriod;
+  periodInput.value = enteredPeriod;
+  clearPeriodError();
+  dataStatus.textContent = "";
+  updatePeriodControls();
+  renderTransactions();
+  updateTotalsAndChart();
+}
+
+function clearCurrentPage() {
+  if (!persistSelectedPeriod("")) {
+    return;
+  }
+
+  activePeriod = "";
+  activeView = "monthly";
+  periodInput.value = "";
+  periodView.value = "monthly";
+  setActivityExpanded(true);
+  transactionForm.reset();
+  categoryInput.value = "Expense";
+  editDialog.close();
+  editNameInput.value = "";
+  editCategoryInput.value = "Expense";
+  editAmountInput.value = "";
+  clearValidationError(editInputs, editFormError);
+  clearPeriodError();
+  clearValidationError(transactionInputs, formError);
+  dataStatus.textContent =
+    "Page cleared. Your saved transactions have not been deleted.";
+  updatePeriodControls();
+  renderTransactions();
+  updateTotalsAndChart();
+}
+
+function clearSavedData() {
+  const confirmed = window.confirm(
+    "Permanently delete all saved transactions from every month and year?",
+  );
+  if (!confirmed) {
+    dataStatus.textContent = "Saved transactions were not changed.";
+    return;
+  }
+
+  if (!persistTransactions([], 0, true)) {
+    return;
+  }
+
+  transactions = [];
+  nextEntryOrder = 0;
+  dataStatus.textContent = "All saved transactions have been cleared.";
+  renderTransactions();
+  updateTotalsAndChart();
+}
+
+function exportSavedTransactions() {
+  let downloadUrl;
+  let deferRevoke = false;
+  try {
+    const backup = {
+      version: 1,
+      nextEntryOrder,
+      transactions,
+    };
+    const file = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json",
+    });
+    downloadUrl = URL.createObjectURL(file);
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadUrl;
+    downloadLink.download = "money-manager-transactions.json";
+    document.body.append(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    deferRevoke = true;
+    dataStatus.textContent =
+      `Exported ${transactions.length} saved transaction(s) as JSON.`;
+  } catch (error) {
+    dataStatus.textContent = "Could not export saved transactions as JSON.";
+    console.error("Could not export saved transactions.", error);
+  } finally {
+    if (downloadUrl) {
+      if (deferRevoke) {
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      } else {
+        URL.revokeObjectURL(downloadUrl);
+      }
+    }
+  }
+}
+
+async function importSavedTransactions() {
+  const file = importFileInput.files?.[0];
+  if (!file) {
+    return;
+  }
+
+  let importedState;
+  try {
+    importedState = JSON.parse(await file.text());
+  } catch (error) {
+    dataStatus.textContent = "The selected file is not valid JSON.";
+    console.error("Could not parse the selected transaction backup.", error);
+    importFileInput.value = "";
+    return;
+  }
+
+  if (!isValidSavedState(importedState, 1, true)) {
+    dataStatus.textContent =
+      "The JSON file is not a valid transaction backup. No saved data was changed.";
+    importFileInput.value = "";
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Import ${importedState.transactions.length} transaction(s) and ` +
+      "replace all currently saved data?",
+  );
+  if (!confirmed) {
+    dataStatus.textContent =
+      "Import canceled. Saved transactions were not changed.";
+    importFileInput.value = "";
+    return;
+  }
+
+  if (
+    !persistTransactions(
+      importedState.transactions,
+      importedState.nextEntryOrder,
+      true,
+    )
+  ) {
+    importFileInput.value = "";
+    return;
+  }
+
+  transactions = importedState.transactions;
+  nextEntryOrder = importedState.nextEntryOrder;
+  dataStatus.textContent = `Imported ${transactions.length} transaction(s).`;
+  importFileInput.value = "";
+  renderTransactions();
+  updateTotalsAndChart();
 }
 
 for (const [inputs, errorElement] of [
@@ -642,6 +1107,55 @@ for (const [inputs, errorElement] of [
 
 transactionForm.addEventListener("submit", handleTransactionSubmit);
 editForm.addEventListener("submit", handleEditTransactionSubmit);
+periodInput.addEventListener("input", () => {
+  updatePeriodControls();
+  if (periodInput.value.length === 6) {
+    applyPeriodSelection();
+    return;
+  }
+
+  clearPeriodError();
+  updatePeriodControls();
+});
+periodInput.addEventListener("change", () => {
+  if (periodInput.value && periodInput.value.length !== 6) {
+    showPeriodError("Enter exactly six digits in MMYYYY format.");
+  } else if (!periodInput.value && activePeriod) {
+    periodInput.value = activePeriod;
+    showPeriodError("Use Clear Page to clear the selected period.");
+  }
+  updatePeriodControls();
+});
+periodInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyPeriodSelection();
+  }
+});
+periodView.addEventListener("change", () => {
+  activeView = periodView.value;
+  renderTransactions();
+  updateTotalsAndChart();
+});
+periodControlsToggle.addEventListener("click", () => {
+  const isExpanded =
+    periodControlsToggle.getAttribute("aria-expanded") === "true";
+  const shouldExpand = !isExpanded;
+  const actionName = shouldExpand
+    ? "Hide period controls"
+    : "Show period controls";
+  periodSelection.hidden = !shouldExpand;
+  periodControlsToggle.setAttribute("aria-expanded", String(shouldExpand));
+  periodControlsToggle.setAttribute("aria-label", actionName);
+  periodControlsToggle.title = actionName;
+});
+clearPageButton.addEventListener("click", clearCurrentPage);
+clearDataButton.addEventListener("click", clearSavedData);
+exportJsonButton.addEventListener("click", exportSavedTransactions);
+importJsonButton.addEventListener("click", () => importFileInput.click());
+importFileInput.addEventListener("change", () => {
+  void importSavedTransactions();
+});
 activityToggle.addEventListener("click", () => {
   const isExpanded = activityToggle.getAttribute("aria-expanded") === "true";
   setActivityExpanded(!isExpanded);
@@ -653,9 +1167,14 @@ try {
 } catch (error) {
   storageWritable = false;
   storageStatus.textContent =
-    "Could not load saved transactions. Existing browser data was left untouched, and changes in this tab will not be saved.";
+    "Could not load or migrate saved transactions. " +
+    "Existing browser data was left untouched.";
   console.error("Could not load transactions from browser storage.", error);
 }
+if (storageWritable) {
+  loadSelectedPeriod();
+}
+updatePeriodControls();
 document
   .getElementById("cancel-transaction-edit")
   .addEventListener("click", () => editDialog.close());
