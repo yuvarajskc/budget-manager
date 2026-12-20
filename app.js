@@ -1061,9 +1061,14 @@ async function importSavedTransactions() {
     return;
   }
 
+  const hasDraft =
+    nameInput.value.trim() ||
+    amountInput.value.trim() ||
+    categoryInput.value !== "Expense";
   const confirmed = window.confirm(
     `Import ${importedState.transactions.length} transaction(s) and ` +
-      "replace all currently saved data?",
+      "replace all currently saved data?" +
+      (hasDraft ? " The unsaved transaction draft will also be cleared." : ""),
   );
   if (!confirmed) {
     dataStatus.textContent =
@@ -1085,7 +1090,31 @@ async function importSavedTransactions() {
 
   transactions = importedState.transactions;
   nextEntryOrder = importedState.nextEntryOrder;
-  dataStatus.textContent = `Imported ${transactions.length} transaction(s).`;
+  if (hasDraft) {
+    transactionForm.reset();
+    categoryInput.value = "Expense";
+    clearValidationError(transactionInputs, formError);
+  }
+  let selectedPeriodSaved = true;
+  if (transactions.length > 0) {
+    const latestPeriod = transactions.reduce(
+      (latest, transaction) =>
+        transaction.period > latest ? transaction.period : latest,
+      "",
+    );
+    const [year, month] = latestPeriod.split("-");
+    activePeriod = `${month}${year}`;
+    periodInput.value = activePeriod;
+    activeView = "yearly";
+    periodView.value = activeView;
+    clearPeriodError();
+    updatePeriodControls();
+    selectedPeriodSaved = persistSelectedPeriod(activePeriod);
+  }
+  dataStatus.textContent = selectedPeriodSaved
+    ? `Imported ${transactions.length} transaction(s).`
+    : `Imported ${transactions.length} transaction(s), but could not save the ` +
+      "selected period. The imported transactions are visible for this session.";
   importFileInput.value = "";
   renderTransactions();
   updateTotalsAndChart();

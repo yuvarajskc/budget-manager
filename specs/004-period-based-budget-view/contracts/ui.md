@@ -57,6 +57,9 @@
 - **Export JSON** offers a backup containing all saved periods.
 - **Import JSON** validates the entire file before confirmation; confirmation
   replaces saved records, while cancellation or invalid input preserves them.
+  A successful non-empty import selects the latest imported period in yearly
+  view so the restored transactions are immediately visible. If an unsaved
+  transaction draft exists, confirmation explains that it will be cleared.
 - Every action has a clear visible name. If presented as an icon-only action,
   it also has an accessible name and a visible-on-hover description.
 - The period toolbar actions use `#clear-page`, `#clear-data`,
